@@ -1,0 +1,309 @@
+RINGKASAN FITUR DAN ALUR
+APOTEK PREMISYS MEDIKA
+Pembaruan: 27 November 2026
+
+1. GAMBARAN UMUM
+
+Apotek ERP adalah aplikasi e-commerce dan operasional apotek. Aplikasi
+menghubungkan proses belanja pelanggan dengan pengelolaan produk, stok,
+resep, pesanan, pembayaran, pengiriman, pengadaan, keuangan, CRM, dan
+laporan dalam satu sistem.
+
+Masalah yang dibantu:
+- Data penjualan dan stok tidak perlu dicatat di tempat terpisah.
+- Admin dapat memantau persediaan, batch, dan pergerakan stok.
+- Pelanggan dapat melihat status pesanan dan pengirimannya.
+- Proses pembayaran, pengadaan, retur, dan transaksi keuangan lebih
+  mudah ditelusuri.
+
+Teknologi dan integrasi:
+- Laravel, React dengan Inertia.js, dan database MySQL.
+- Midtrans Snap untuk pembayaran online.
+- Biteship untuk tarif dan pembuatan pengiriman serta pembaruan
+  pelacakan melalui webhook.
+- Midtrans dan Biteship dapat dijalankan menggunakan kredensial Sandbox
+  untuk demonstrasi. Jangan menampilkan API key atau rahasia konfigurasi
+  saat presentasi.
+
+2. PENGGUNA SISTEM
+
+PENGUNJUNG
+- Melihat halaman informasi Apotek Premysis Medika, katalog, promo,
+  blog, FAQ, dan testimoni.
+- Menghubungi apotek melalui formulir kontak.
+- Mendaftar, masuk, atau menggunakan login Google jika konfigurasi
+  tersedia.
+
+PELANGGAN
+- Mengelola profil, keamanan akun, alamat, dan preferensi tampilan.
+- Mencari produk, mengelola wishlist dan keranjang.
+- Melakukan checkout, memilih layanan pengiriman, dan membayar.
+- Mengunggah resep untuk produk yang mewajibkan resep dokter.
+- Melihat pesanan, status pembayaran, resep, serta mengajukan retur
+  dengan bukti foto.
+- Melacak pesanan dan, secara opsional, mengonfirmasi paket telah
+  diterima.
+
+ADMIN
+- Mengelola produk, kategori, stok, supplier, pembelian, pesanan,
+  pembayaran, pengiriman, pengguna, dan pelanggan.
+- Membuat pengiriman Biteship, memeriksa nomor resi, dan memantau status.
+- Meninjau pengajuan retur.
+- Mengelola konten storefront dan pengaturan Apotek Premysis Medika.
+- Memantau keuangan, laporan, analitik, dan CRM.
+
+APOTEKER
+- Memeriksa resep yang diunggah pelanggan.
+- Menyetujui atau menolak resep disertai catatan pemeriksaan.
+- Membantu proses operasional sesuai hak akses.
+
+3. STOREFRONT DAN FITUR PELANGGAN
+
+INFORMASI DAN KONTEN
+- Beranda, Tentang Kami, Kontak, FAQ, Syarat dan Ketentuan, serta
+  Kebijakan Privasi.
+- Blog kesehatan, promo, dan testimoni pelanggan.
+- Formulir kontak menyimpan pesan untuk ditinjau admin.
+- Nama dan teks merek pada halaman utama, akun, dan panel disesuaikan
+  menjadi Apotek Premysis Medika.
+
+KATALOG DAN BELANJA
+- Katalog dan detail produk menampilkan informasi obat, harga, stok,
+  golongan, dan kebutuhan resep.
+- Pelanggan dapat memakai wishlist dan keranjang.
+- Sistem memeriksa ketersediaan stok saat pesanan diproses.
+
+AKUN DAN PESANAN
+- Registrasi, login, verifikasi email, pemulihan kata sandi, serta
+  login Google jika tersedia.
+- Pengelolaan profil, kata sandi, preferensi tampilan, dan alamat.
+- Riwayat dan detail pesanan, pembatalan sesuai status, serta pengajuan
+  retur.
+- Resep yang diunggah hanya dapat diakses pelanggan pemiliknya dan
+  petugas yang berwenang.
+
+4. CHECKOUT, RESEP, DAN PEMBAYARAN
+
+- Pelanggan memilih alamat tersimpan atau memasukkan alamat baru,
+  termasuk kode pos.
+- Tarif dan layanan kurir dihitung dari Biteship berdasarkan tujuan dan
+  rincian barang. Pilihan kurir mengikuti konfigurasi yang tersedia.
+- Promo diterapkan jika memenuhi ketentuan.
+- Pembayaran tersedia melalui Midtrans; COD hanya ditawarkan jika
+  layanan pengiriman yang dipilih mendukung COD.
+- Produk yang memerlukan resep wajib disertai berkas resep JPG, PNG,
+  atau PDF. Pesanan menunggu verifikasi dan pembayaran belum dapat
+  diproses sebelum resep disetujui.
+- Setelah resep disetujui, pelanggan dapat melanjutkan pembayaran
+  Midtrans. Pesanan COD dapat diteruskan ke operasional tanpa dianggap
+  sudah lunas.
+- Jika resep ditolak, pesanan dibatalkan dan stok yang dipesan
+  dikembalikan.
+- Midtrans memperbarui status pembayaran melalui webhook. Admin
+  mengonfirmasi pembayaran COD atau pembayaran manual sesuai proses
+  operasional.
+
+ALUR SINGKAT CHECKOUT
+1. Pelanggan memilih produk dan memasukkannya ke keranjang.
+2. Pelanggan memilih atau memasukkan alamat pengiriman.
+3. Sistem mengambil pilihan tarif kurir dari Biteship.
+4. Pelanggan memilih pengiriman, promo, dan metode pembayaran.
+5. Untuk produk resep, pelanggan mengunggah resep.
+6. Sistem memeriksa data dan stok, menghitung total, membuat pesanan,
+   mencatat pergerakan stok, lalu mengosongkan keranjang.
+7. Pesanan resep menunggu verifikasi sebelum pembayaran dilanjutkan.
+
+5. PENGIRIMAN BITESHIP DAN PELACAKAN
+
+- Saat checkout, Biteship menyediakan tarif dan pilihan layanan kurir
+  berdasarkan kode pos dan barang.
+- Setelah pesanan siap dikirim, admin menggunakan tindakan
+  "Buat Pengiriman Biteship/Kirim ke Biteship". Aplikasi mengirim data
+  pesanan ke API dan menyimpan ID pengiriman jika Biteship berhasil
+  membuatnya.
+- Nomor resi dan tautan pelacakan dapat terisi dari respons Biteship
+  atau pembaruan webhook.
+- Webhook Biteship memperbarui status pelacakan pada pesanan. Pelanggan
+  dapat melihat status dan riwayatnya di detail atau halaman lacak
+  pesanan.
+- Jika suatu pesanan telanjur berstatus dikirim tanpa booking Biteship,
+  admin dapat menggunakan tindakan pemulihan yang tersedia.
+- Input resi manual hanya mencatat nomor resi di aplikasi; tindakan ini
+  tidak membuat pesanan pengiriman di Biteship.
+- Pelanggan boleh mengonfirmasi paket telah diterima, tetapi konfirmasi
+  ini tidak wajib. Konfirmasi tersedia setelah status pesanan
+  menunjukkan paket telah diterima.
+
+ALUR PENGIRIMAN
+1. Pesanan yang telah dibayar, atau pesanan COD yang lolos verifikasi
+   resep, masuk ke proses penyiapan admin.
+2. Admin membuat pengiriman Biteship dari pesanan.
+3. Jika API berhasil, data pengiriman dan ID Biteship disimpan.
+4. Status, resi, dan tautan pelacakan diperbarui dari respons API atau
+   webhook saat tersedia.
+5. Pelanggan memeriksa perkembangan pesanan. Konfirmasi penerimaan
+   pelanggan bersifat opsional.
+
+6. RETUR PRODUK
+
+- Pelanggan mengajukan retur dari detail pesanan berstatus Dalam
+  Pengiriman, Terkirim, atau Selesai.
+- Pengajuan berisi produk, jumlah, jenis pengajuan refund atau
+  pertukaran, alasan, dan bukti foto JPG/JPEG/PNG maksimal 5 MB.
+- Pengajuan masuk dengan status menunggu ditinjau.
+- Admin menyetujui atau menolak pengajuan.
+- Jika disetujui, stok produk dikembalikan dan pergerakan stok dicatat.
+- Untuk retur refund, sistem juga mencatat pengeluaran refund di
+  keuangan. Pertukaran tidak dicatat sebagai refund.
+
+7. FITUR ERP DAN ADMIN
+
+DASHBOARD DAN KATALOG
+- Ringkasan operasional pada dashboard.
+- Pengelolaan produk, kategori, harga, stok, status aktif, dan informasi
+  resep.
+- Pengelolaan data pelanggan dan pengguna beserta perannya.
+
+INVENTORI DAN PENGADAAN
+- Pemantauan stok, batch, dan riwayat pergerakan barang.
+- Pengelolaan supplier dan purchase order.
+- Produk aktif dengan stok kritis dapat ditambahkan ke daftar item
+  pembelian.
+- Saat pembelian diterima, stok bertambah, batch dicatat, dan
+  pengeluaran pembelian masuk ke keuangan.
+
+PESANAN DAN PENGIRIMAN
+- Admin meninjau pesanan, pembayaran, resep, dan status operasional.
+- Pengiriman ke Biteship dibuat dari tindakan booking, bukan hanya
+  dengan mengubah status pesanan.
+- Admin dapat mencatat resi manual sebagai pilihan pencatatan, jika
+  diperlukan.
+- Admin dapat memperbarui pesanan menjadi diterima sesuai proses
+  operasional.
+
+KEUANGAN, LAPORAN, DAN ANALITIK
+- Pemasukan penjualan tercatat saat pembayaran dikonfirmasi.
+- Pembayaran COD dicatat saat admin mengonfirmasinya.
+- Pengeluaran operasional dan pembelian dapat dicatat.
+- Refund retur yang disetujui dicatat sebagai pengeluaran.
+- Ringkasan keuangan menampilkan pemasukan, pengeluaran, dan selisih
+  periode.
+- Laporan keuangan dan penjualan dapat diekspor ke CSV.
+- Analitik menampilkan informasi penjualan, produk, dan kunjungan sesuai
+  data yang tersedia.
+
+CRM DAN CMS
+- CRM menyimpan lead, status lead, dan interaksi.
+- Admin mengelola FAQ, promo, artikel blog, dan testimoni.
+- Testimoni dapat dimoderasi sebelum ditampilkan.
+- Pesan kontak dapat ditandai telah dibaca atau dihapus.
+- Pengaturan admin mencakup identitas, kontak, profil, dan informasi
+  operasional apotek.
+
+8. ALUR BISNIS UTAMA
+
+A. BELANJA SAMPAI PEMBAYARAN
+1. Pelanggan memilih produk, jumlah, alamat, dan metode pengiriman.
+2. Sistem mengambil tarif pengiriman dan menghitung total.
+3. Pelanggan membayar melalui Midtrans atau memilih COD jika tersedia.
+4. Jika diperlukan, resep diperiksa sebelum pembayaran atau proses COD.
+5. Sistem membuat pesanan, mencatat penggunaan stok, dan mengosongkan
+   keranjang.
+6. Status pembayaran diperbarui melalui Midtrans atau konfirmasi admin.
+
+B. VERIFIKASI RESEP
+1. Resep masuk ke daftar pemeriksaan admin/apoteker.
+2. Petugas menyetujui atau menolak resep dengan catatan.
+3. Jika ditolak, pesanan dibatalkan dan stok dikembalikan.
+4. Jika disetujui, pelanggan melanjutkan pembayaran Midtrans atau
+   pesanan COD diteruskan ke proses operasional.
+
+C. PEMROSESAN DAN PELACAKAN
+1. Admin menyiapkan pesanan yang memenuhi syarat untuk dikirim.
+2. Admin membuat booking pengiriman melalui Biteship.
+3. Informasi resi dan status berasal dari respons API atau webhook.
+4. Pelanggan memeriksa status dan riwayat pelacakan.
+5. Konfirmasi penerimaan oleh pelanggan bersifat pilihan, bukan syarat
+   agar pesanan dapat diproses.
+
+D. PEMBELIAN STOK DARI SUPPLIER
+1. Admin membuat purchase order dengan supplier dan produk.
+2. Saat barang diterima, stok dan batch diperbarui.
+3. Riwayat pergerakan stok dan pengeluaran pembelian dicatat.
+
+E. RETUR
+1. Pelanggan mengirim pengajuan retur beserta bukti foto.
+2. Admin meninjau dan menyetujui atau menolak.
+3. Retur yang disetujui mengembalikan stok dan mencatat pergerakannya.
+4. Jika jenisnya refund, pengeluaran refund masuk ke keuangan.
+
+9. INTEGRASI MODUL
+
+PENJUALAN -> membuat pesanan dan item pesanan.
+INVENTORI -> mengurangi stok saat checkout, mencatat batch,
+             pembelian masuk, dan pengembalian stok.
+PEMBAYARAN -> memperbarui status Midtrans atau konfirmasi COD/manual.
+PENGIRIMAN -> mengambil tarif, membuat booking, dan menerima pembaruan
+              pelacakan Biteship.
+KEUANGAN -> mencatat pemasukan dan pengeluaran termasuk refund.
+CRM -> menyimpan lead dan interaksi pelanggan.
+LAPORAN -> menyajikan data transaksi, penjualan, dan operasional.
+
+Dengan integrasi tersebut, transaksi penjualan menjadi sumber data
+bagi stok, pesanan, pembayaran, pengiriman, keuangan, dan laporan.
+
+10. SARAN URUTAN DEMO PRESENTASI (10-15 MENIT)
+
+1. PEMBUKAAN (1-2 menit)
+   Jelaskan tantangan pencatatan stok, pesanan, pengiriman, dan
+   keuangan; perkenalkan Apotek Premysis Medika sebagai aplikasi
+   terintegrasi.
+
+2. STOREFRONT (2 menit)
+   Tampilkan beranda, katalog, informasi resep, promo, wishlist, dan
+   keranjang.
+
+3. CHECKOUT (2-3 menit)
+   Tunjukkan alamat, tarif kurir Biteship, layanan pengiriman, metode
+   pembayaran, dan unggah resep untuk produk yang memerlukannya.
+
+4. ADMIN/APOTEKER (2-3 menit)
+   Tunjukkan pemeriksaan resep dan perubahan status pembayaran setelah
+   persetujuan.
+
+5. PENGIRIMAN (2 menit)
+   Tunjukkan tindakan membuat booking Biteship, informasi resi, dan
+   tampilan pelacakan pelanggan. Gunakan Sandbox dan data demo.
+
+6. INVENTORI DAN PENGADAAN (2 menit)
+   Tampilkan stok, batch, riwayat pergerakan, supplier, dan penerimaan
+   purchase order.
+
+7. RETUR, KEUANGAN, DAN LAPORAN (2 menit)
+   Tunjukkan pengajuan retur dengan bukti, tinjauan admin, pencatatan
+   stok/refund, serta ringkasan atau ekspor laporan.
+
+8. PENUTUP (1 menit)
+   Tekankan bahwa satu pesanan menghubungkan penjualan, stok,
+   pembayaran, pengiriman, keuangan, dan laporan.
+
+11. BATASAN DAN CATATAN DEMO
+
+- Pengujian transaksi Sandbox nyata perlu dilakukan dengan kredensial
+  yang benar sebelum presentasi; pengujian otomatis aplikasi
+  menggunakan simulasi HTTP.
+- Webhook pelacakan memerlukan URL server HTTPS publik yang dapat
+  dijangkau Biteship. Tanpa webhook yang berfungsi, pembaruan status
+  otomatis mungkin tidak masuk.
+- Tarif, kurir, resi, dan status yang terlihat bergantung pada respons
+  dan data yang tersedia dari Biteship.
+- Untuk memastikan pesanan benar-benar dibuat di Biteship, admin harus
+  menggunakan tindakan booking. Mengisi resi manual saja tidak
+  membuat booking eksternal.
+- Database hosting harus memiliki perubahan skema Biteship sebelum
+  fitur pengiriman terkait digunakan. Terapkan perubahan secara
+  inkremental; jangan menghapus database atau menjalankan
+  migrate:fresh pada database produksi.
+- Aplikasi berfokus pada e-commerce dan operasional apotek. Telemedicine,
+  integrasi BPJS/SATUSEHAT, aplikasi Android, dan multi-cabang tidak
+  termasuk ruang lingkup saat ini.

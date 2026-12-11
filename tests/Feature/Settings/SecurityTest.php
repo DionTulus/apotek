@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 
@@ -12,9 +13,6 @@ test('security page is displayed', function () {
         'confirm' => true,
         'confirmPassword' => true,
     ]);
-    Features::passkeys([
-        'confirmPassword' => true,
-    ]);
 
     $user = User::factory()->create();
 
@@ -23,8 +21,8 @@ test('security page is displayed', function () {
         ->get(route('security.edit'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/security')
-            ->where('canManagePasskeys', true)
-            ->where('passkeys', [])
+            ->missing('canManagePasskeys')
+            ->missing('passkeys')
             ->where('canManageTwoFactor', true)
             ->where('twoFactorEnabled', false),
         );
@@ -59,12 +57,23 @@ test('security page renders without two factor when feature is disabled', functi
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/security')
-            ->where('canManagePasskeys', false)
-            ->where('passkeys', [])
+            ->missing('canManagePasskeys')
+            ->missing('passkeys')
             ->where('canManageTwoFactor', false)
             ->missing('twoFactorEnabled')
             ->missing('requiresConfirmation'),
         );
+});
+
+test('passkey routes are not registered', function () {
+    expect(Route::has('passkey.login-options'))->toBeFalse()
+        ->and(Route::has('passkey.login'))->toBeFalse()
+        ->and(Route::has('passkey.confirm-options'))->toBeFalse()
+        ->and(Route::has('passkey.confirm'))->toBeFalse()
+        ->and(Route::has('passkey.registration-options'))->toBeFalse()
+        ->and(Route::has('passkey.store'))->toBeFalse()
+        ->and(Route::has('passkey.destroy'))->toBeFalse()
+        ->and(Route::has('well-known.passkeys'))->toBeFalse();
 });
 
 test('password can be updated', function () {
