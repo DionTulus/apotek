@@ -50,30 +50,56 @@ export default function Catalog({
     };
     const safeCategories = Array.isArray(categories) ? categories : [];
     const safeDrugClasses = Array.isArray(drugClasses) ? drugClasses : [];
-    const safeWishlistProductIds = Array.isArray(userWishlistProductIds) ? userWishlistProductIds : [];
-    const safeFilters = Array.isArray(filters) || filters == null ? {} : filters;
+    const safeWishlistProductIds = Array.isArray(userWishlistProductIds)
+        ? userWishlistProductIds
+        : [];
+    const safeFilters =
+        Array.isArray(filters) || filters == null ? {} : filters;
 
     const { auth } = usePage<{ auth?: { user?: unknown } }>().props;
     const user = auth?.user;
 
-    const [q, setQ] = useState(String((safeFilters as Record<string, unknown>).q ?? ''));
-    const [selectedCategory, setSelectedCategory] = useState(String((safeFilters as Record<string, unknown>).category ?? ''));
-    const [selectedDrugClass, setSelectedDrugClass] = useState(String((safeFilters as Record<string, unknown>).drug_class ?? ''));
-    const [requiresPrescription, setRequiresPrescription] = useState(
-        (safeFilters as Record<string, unknown>).requires_prescription === true ||
-        (safeFilters as Record<string, unknown>).requires_prescription === 'true'
+    const [q, setQ] = useState(
+        String((safeFilters as Record<string, unknown>).q ?? ''),
     );
-    const [minPrice, setMinPrice] = useState(String((safeFilters as Record<string, unknown>).min_price ?? ''));
-    const [maxPrice, setMaxPrice] = useState(String((safeFilters as Record<string, unknown>).max_price ?? ''));
-    const [sortBy, setSortBy] = useState(String((safeFilters as Record<string, unknown>).sort ?? 'latest'));
+    const [selectedCategory, setSelectedCategory] = useState(
+        String((safeFilters as Record<string, unknown>).category ?? ''),
+    );
+    const [selectedDrugClass, setSelectedDrugClass] = useState(
+        String((safeFilters as Record<string, unknown>).drug_class ?? ''),
+    );
+    const [requiresPrescription, setRequiresPrescription] = useState(
+        (safeFilters as Record<string, unknown>).requires_prescription ===
+            true ||
+            (safeFilters as Record<string, unknown>).requires_prescription ===
+                'true',
+    );
+    const [minPrice, setMinPrice] = useState(
+        String((safeFilters as Record<string, unknown>).min_price ?? ''),
+    );
+    const [maxPrice, setMaxPrice] = useState(
+        String((safeFilters as Record<string, unknown>).max_price ?? ''),
+    );
+    const [sortBy, setSortBy] = useState(
+        String((safeFilters as Record<string, unknown>).sort ?? 'latest'),
+    );
 
-    const productList = Array.isArray(safeProducts.data) ? safeProducts.data : [];
-    const paginationLinks = Array.isArray(safeProducts.links) ? safeProducts.links : [];
+    const productList = Array.isArray(safeProducts.data)
+        ? safeProducts.data
+        : [];
+    const paginationLinks = Array.isArray(safeProducts.links)
+        ? safeProducts.links
+        : [];
 
     const formatRp = (num: number) => `Rp ${num.toLocaleString('id-ID')}`;
 
     const applyFilters = (newParams: Record<string, unknown> = {}) => {
-        type CatalogQueryParamValue = string | number | boolean | null | undefined;
+        type CatalogQueryParamValue =
+            | string
+            | number
+            | boolean
+            | null
+            | undefined;
 
         const queryParams: Record<string, CatalogQueryParamValue> = {
             q: q || undefined,
@@ -86,7 +112,10 @@ export default function Catalog({
             ...(newParams as Record<string, CatalogQueryParamValue>),
         };
 
-        router.get('/produk', queryParams, { preserveState: true, preserveScroll: true });
+        router.get('/produk', queryParams, {
+            preserveState: true,
+            preserveScroll: true,
+        });
     };
 
     const handleReset = () => {
@@ -117,36 +146,49 @@ export default function Catalog({
             return;
         }
 
-        router.post(`/keranjang/add/${productId}`, { qty: 1 }, { preserveScroll: true });
+        router.post(
+            `/keranjang/add/${productId}`,
+            { qty: 1 },
+            { preserveScroll: true },
+        );
     };
 
     return (
         <StoreLayout>
             <Head title="Katalog Produk Obat & Kesehatan" />
 
-            <div className="bg-slate-900 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
-                <div className="max-w-7xl mx-auto">
-                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Katalog Obat & Alat Kesehatan</h1>
-                    <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                        Temukan obat, vitamin, dan kebutuhan kesehatan lengkap untuk Anda.
+            <div className="border-b border-slate-800 bg-slate-900 px-4 py-10 text-white sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl">
+                    <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+                        Katalog Obat & Alat Kesehatan
+                    </h1>
+                    <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+                        Temukan obat, vitamin, dan kebutuhan kesehatan lengkap
+                        untuk Anda.
                     </p>
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-white p-2 shadow-sm border border-slate-200">
+                        <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
                             <Filter className="h-4 w-4 text-[#065f46]" />
                         </div>
                         <div>
-                            <p className="text-xs text-slate-500">Menampilkan</p>
-                            <h2 className="text-lg font-bold text-slate-900">{safeProducts.total ?? 0} produk</h2>
+                            <p className="text-xs text-slate-500">
+                                Menampilkan
+                            </p>
+                            <h2 className="text-lg font-bold text-slate-900">
+                                {safeProducts.total ?? 0} produk
+                            </h2>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <label className="text-xs font-medium text-slate-500">Urutkan</label>
+                        <label className="text-xs font-medium text-slate-500">
+                            Urutkan
+                        </label>
                         <select
                             value={sortBy}
                             onChange={(e) => {
@@ -157,8 +199,12 @@ export default function Catalog({
                         >
                             <option value="latest">Terbaru</option>
                             <option value="popular">Terlaris</option>
-                            <option value="price_asc">Harga: Rendah ke Tinggi</option>
-                            <option value="price_desc">Harga: Tinggi ke Rendah</option>
+                            <option value="price_asc">
+                                Harga: Rendah ke Tinggi
+                            </option>
+                            <option value="price_desc">
+                                Harga: Tinggi ke Rendah
+                            </option>
                             <option value="name_asc">Nama A-Z</option>
                         </select>
                     </div>
@@ -166,14 +212,16 @@ export default function Catalog({
 
                 <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input
                             type="text"
                             value={q}
                             onChange={(e) => setQ(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && applyFilters()}
+                            onKeyDown={(e) =>
+                                e.key === 'Enter' && applyFilters()
+                            }
                             placeholder="Cari obat, vitamin, atau kategori..."
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs text-slate-700 outline-none ring-0 placeholder:text-slate-400 focus:border-[#065f46]"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3 pl-9 text-xs text-slate-700 ring-0 outline-none placeholder:text-slate-400 focus:border-[#065f46]"
                         />
                     </div>
                     <button
@@ -190,8 +238,12 @@ export default function Catalog({
                             <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-[#065f46]">
                                 <Pill className="h-8 w-8" />
                             </div>
-                            <h3 className="text-base font-bold text-slate-800">Belum ada produk</h3>
-                            <p className="mt-2 text-xs text-slate-500">Coba ubah kata kunci atau reset filter Anda.</p>
+                            <h3 className="text-base font-bold text-slate-800">
+                                Belum ada produk
+                            </h3>
+                            <p className="mt-2 text-xs text-slate-500">
+                                Coba ubah kata kunci atau reset filter Anda.
+                            </p>
                             <button
                                 onClick={handleReset}
                                 className="mt-4 rounded-full bg-[#065f46] px-4 py-2 text-xs font-bold text-white"
@@ -201,7 +253,8 @@ export default function Catalog({
                         </div>
                     ) : (
                         productList.map((product) => {
-                            const isWishlisted = safeWishlistProductIds.includes(product.id);
+                            const isWishlisted =
+                                safeWishlistProductIds.includes(product.id);
 
                             return (
                                 <div
@@ -211,26 +264,39 @@ export default function Catalog({
                                     <div className="relative p-4">
                                         <button
                                             type="button"
-                                            onClick={(e) => handleWishlistToggle(product.id, e)}
-                                            className={`absolute right-3 top-3 rounded-full p-2 backdrop-blur-sm ${
-                                                isWishlisted ? 'bg-rose-50 text-rose-500' : 'bg-white text-slate-400 hover:text-rose-500'
+                                            onClick={(e) =>
+                                                handleWishlistToggle(
+                                                    product.id,
+                                                    e,
+                                                )
+                                            }
+                                            className={`absolute top-3 right-3 rounded-full p-2 backdrop-blur-sm ${
+                                                isWishlisted
+                                                    ? 'bg-rose-50 text-rose-500'
+                                                    : 'bg-white text-slate-400 hover:text-rose-500'
                                             }`}
-                                            title={isWishlisted ? 'Hapus dari wishlist' : 'Tambah ke wishlist'}
+                                            title={
+                                                isWishlisted
+                                                    ? 'Hapus dari wishlist'
+                                                    : 'Tambah ke wishlist'
+                                            }
                                         >
-                                            <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
+                                            <Heart
+                                                className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`}
+                                            />
                                         </button>
 
                                         <Link href={`/produk/${product.slug}`}>
                                             <div className="mb-4 flex h-36 items-center justify-center overflow-hidden rounded-xl bg-slate-50 text-slate-300 transition group-hover:scale-[1.02]">
-                                                {product.image ? (
-                                                    <img src={`/storage/${product.image}`} className="h-full w-full object-contain p-2" alt={product.name} />
-                                                ) : (
-                                                    <Pill className="h-16 w-16 text-[#065f46]/35" />
-                                                )}
+                                                <ProductImage
+                                                    src={product.image}
+                                                    alt={product.name}
+                                                    className="h-full w-full object-contain p-2"
+                                                />
                                             </div>
                                         </Link>
 
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                                        <p className="text-[10px] font-bold tracking-[0.18em] text-slate-400 uppercase">
                                             {product.category?.name || 'Obat'}
                                         </p>
                                         <Link href={`/produk/${product.slug}`}>
@@ -238,28 +304,42 @@ export default function Catalog({
                                                 {product.name}
                                             </h3>
                                         </Link>
-                                        <p className="mt-2 text-[11px] text-slate-500">Per {product.unit}</p>
+                                        <p className="mt-2 text-[11px] text-slate-500">
+                                            Per {product.unit}
+                                        </p>
                                         <div className="mt-3 text-xs">
                                             {product.stock > 0 ? (
-                                                <span className="font-semibold text-emerald-600">Stok: {product.stock}</span>
+                                                <span className="font-semibold text-emerald-600">
+                                                    Stok: {product.stock}
+                                                </span>
                                             ) : (
-                                                <span className="font-semibold text-rose-600">Stok Habis</span>
+                                                <span className="font-semibold text-rose-600">
+                                                    Stok Habis
+                                                </span>
                                             )}
                                         </div>
                                     </div>
 
                                     <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 p-4">
                                         <div>
-                                            <span className="block text-[10px] text-slate-400">Harga</span>
-                                            <span className="text-base font-black text-slate-900">{formatRp(product.price)}</span>
+                                            <span className="block text-[10px] text-slate-400">
+                                                Harga
+                                            </span>
+                                            <span className="text-base font-black text-slate-900">
+                                                {formatRp(product.price)}
+                                            </span>
                                         </div>
 
                                         <button
                                             type="button"
-                                            onClick={(e) => handleAddToCart(product.id, e)}
+                                            onClick={(e) =>
+                                                handleAddToCart(product.id, e)
+                                            }
                                             disabled={product.stock <= 0}
                                             className={`rounded-full p-2.5 text-white shadow-sm transition ${
-                                                product.stock > 0 ? 'bg-[#065f46] hover:bg-emerald-700' : 'cursor-not-allowed bg-slate-300'
+                                                product.stock > 0
+                                                    ? 'bg-[#065f46] hover:bg-emerald-700'
+                                                    : 'cursor-not-allowed bg-slate-300'
                                             }`}
                                             title="Tambah ke keranjang"
                                         >
@@ -280,7 +360,9 @@ export default function Catalog({
                                     <span
                                         key={`${link.label}-${index}`}
                                         className="cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-300"
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
                                     />
                                 );
                             }
@@ -295,7 +377,9 @@ export default function Catalog({
                                             ? 'border-[#065f46] bg-[#065f46] text-white'
                                             : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                                     }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                 />
                             );
                         })}
@@ -305,4 +389,3 @@ export default function Catalog({
         </StoreLayout>
     );
 }
-

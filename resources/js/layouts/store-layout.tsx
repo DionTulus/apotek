@@ -73,7 +73,7 @@ export default function StoreLayout({
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (searchQuery.trim()) {
-            window.location.href = `/produk?search=${encodeURIComponent(searchQuery.trim())}`;
+            window.location.href = `/produk?q=${encodeURIComponent(searchQuery.trim())}`;
         }
     };
 
@@ -413,7 +413,7 @@ export default function StoreLayout({
                             <img
                                 src="/logo_klinik2.png"
                                 alt="Logo Apotek Premysis Medika"
-                                className="h-9 w-9 rounded-lg bg-white p-1 object-contain"
+                                className="h-9 w-9 rounded-lg bg-white object-contain p-1"
                             />
                             <span className="text-lg font-bold text-white">
                                 {settings.site_name || 'Apotek Premysis Medika'}

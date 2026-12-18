@@ -14,8 +14,8 @@ use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminShipmentController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\PrescriptionVerificationController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
 use App\Http\Controllers\Admin\StockController as AdminStockController;
 use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
@@ -38,6 +38,7 @@ use App\Http\Controllers\Store\WishlistController;
 use App\Http\Controllers\Webhook\BiteshipWebhookController;
 use App\Http\Controllers\Webhook\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // --- Storefront Public Routes ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -61,6 +62,19 @@ Route::post('/lacak-pesanan', [TrackingController::class, 'search'])->name('trac
 Route::get('/resep/{prescription}/file', [PrescriptionFileController::class, 'show'])
     ->middleware('auth')
     ->name('prescriptions.file');
+Route::get('/storage/{path}', function (string $path) {
+    $normalized = ltrim(str_replace('\\', '/', $path), '/');
+    if ($normalized === '' || str_contains($normalized, '..')) {
+        abort(404);
+    }
+
+    $disk = Storage::disk('public');
+    if (! $disk->exists($normalized)) {
+        abort(404);
+    }
+
+    return $disk->response($normalized);
+})->where('path', '.*')->name('storage.public');
 
 // --- Webhook Routes ---
 Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handleNotification'])->name('webhook.midtrans');

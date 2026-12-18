@@ -35,12 +35,19 @@ jobs:
         run: composer setup
 
       - name: Run CI Checks
-        run: composer ci:check
+        run: |
+          npm run types:check
+          php artisan test
 
   deploy:
     name: Deploy to InfinityFree
+    needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: deploy-infinityfree
+      cancel-in-progress: false
 
     steps:
       - name: Checkout code
@@ -70,6 +77,8 @@ jobs:
 
       - name: Prepare InfinityFree files
         run: |
+          find app bootstrap/app.php config routes deployment/infinityfree/index.php -name '*.php' -print0 | xargs -0 -n1 php -l
+
           release="$RUNNER_TEMP/infinityfree-release"
           mkdir -p "$release/laravel"
 
@@ -83,9 +92,12 @@ jobs:
             --exclude='/database/dump/' \
             --exclude='/database/database.sqlite' \
             --exclude='/storage/app/private/' \
+            --exclude='/storage/app/public/' \
             --exclude='/storage/framework/' \
             --exclude='/storage/logs/' \
             --exclude='/public/' \
+            --exclude='/resources/js/' \
+            --exclude='/resources/css/' \
             --exclude='/package-lock.json' \
             --exclude='/package.json' \
             --exclude='/pnpm-workspace.yaml' \
@@ -97,12 +109,28 @@ jobs:
             --exclude='/boost.json' \
             --exclude='/components.json' \
             --exclude='/README.md' \
+            --exclude='/RINGKASAN_FITUR_DAN_ALUR_PRESENTASI.txt' \
             --exclude='/moduleAndDocs/' \
+            --exclude='/deployment/' \
             ./ "$release/laravel/"
 
-          rsync -a vendor/ "$release/laravel/vendor/"
-          rsync -a --exclude='/index.php' --exclude='/.htaccess' \
+          rsync -a \
+            --exclude='tests/' \
+            --exclude='Tests/' \
+            --exclude='docs/' \
+            --exclude='doc/' \
+            --exclude='*.md' \
+            --exclude='.github/' \
+            vendor/ "$release/laravel/vendor/"
+
+          rsync -a \
+            --exclude='/index.php' \
+            --exclude='/.htaccess' \
+            --exclude='/hot' \
+            --exclude='/storage' \
+            --exclude='/fonts-manifest.dev.json' \
             public/ "$release/"
+
           cp deployment/infinityfree/index.php "$release/index.php"
           cp deployment/infinityfree/root.htaccess "$release/.htaccess"
           cp deployment/infinityfree/laravel.htaccess "$release/laravel/.htaccess"
@@ -116,6 +144,7 @@ jobs:
           protocol: ftp
           local-dir: ${{ runner.temp }}/infinityfree-release/
           server-dir: /htdocs/
+          state-name: .ftp-deploy-sync-state-v2.json
           dangerous-clean-slate: false
           log-level: minimal
           timeout: 600000

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Role;
 use App\Models\User;
 
 test('guests are redirected to the login page', function () {
@@ -7,10 +8,26 @@ test('guests are redirected to the login page', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('authenticated users can visit the dashboard', function () {
+test('authenticated customers are redirected to the home page', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
     $response = $this->get(route('dashboard'));
-    $response->assertOk();
+    $response->assertRedirect(route('home'));
+});
+
+test('authenticated admins are redirected to the admin dashboard', function () {
+    $admin = User::factory()->create(['role' => Role::ADMIN]);
+    $this->actingAs($admin);
+
+    $response = $this->get(route('dashboard'));
+    $response->assertRedirect(route('admin.dashboard'));
+});
+
+test('authenticated pharmacists are redirected to admin orders', function () {
+    $pharmacist = User::factory()->create(['role' => Role::PHARMACIST]);
+    $this->actingAs($pharmacist);
+
+    $response = $this->get(route('dashboard'));
+    $response->assertRedirect(route('admin.orders.index'));
 });
