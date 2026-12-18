@@ -2,6 +2,7 @@ import StoreLayout from '@/layouts/store-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ShoppingCart, Heart, Search, Filter, Pill } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
+import ProductImage from '@/components/product-image';
 
 interface ProductItem {
     id: number;
@@ -183,7 +184,84 @@ export default function Catalog({
                     </button>
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+                    <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-28">
+                        <div className="mb-4 flex items-center justify-between">
+                            <h3 className="text-sm font-bold text-slate-900">Filter Produk</h3>
+                            <button
+                                type="button"
+                                onClick={handleReset}
+                                className="text-[11px] font-bold text-[#065f46] hover:text-emerald-700"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <label className="mb-2 block text-[11px] font-bold text-slate-600">Kategori</label>
+                        <select
+                            value={selectedCategory}
+                            onChange={(e) => {
+                                setSelectedCategory(e.target.value);
+                                applyFilters({ category: e.target.value || undefined });
+                            }}
+                            className="mb-4 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+                        >
+                            <option value="">Semua kategori</option>
+                            {safeCategories.map((category) => (
+                                <option key={category.id} value={category.slug}>{category.name}</option>
+                            ))}
+                        </select>
+
+                        <label className="mb-2 block text-[11px] font-bold text-slate-600">Golongan obat</label>
+                        <select
+                            value={selectedDrugClass}
+                            onChange={(e) => {
+                                setSelectedDrugClass(e.target.value);
+                                applyFilters({ drug_class: e.target.value || undefined });
+                            }}
+                            className="mb-4 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+                        >
+                            <option value="">Semua golongan</option>
+                            {safeDrugClasses.map((drugClass) => (
+                                <option key={drugClass.value} value={drugClass.value}>{drugClass.label}</option>
+                            ))}
+                        </select>
+
+                        <label className="mb-2 block text-[11px] font-bold text-slate-600">Rentang harga</label>
+                        <div className="mb-4 grid grid-cols-2 gap-2">
+                            <input
+                                type="number"
+                                value={minPrice}
+                                onChange={(e) => setMinPrice(e.target.value)}
+                                onBlur={() => applyFilters()}
+                                placeholder="Min"
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                            />
+                            <input
+                                type="number"
+                                value={maxPrice}
+                                onChange={(e) => setMaxPrice(e.target.value)}
+                                onBlur={() => applyFilters()}
+                                placeholder="Max"
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                            />
+                        </div>
+
+                        <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                            <input
+                                type="checkbox"
+                                checked={requiresPrescription}
+                                onChange={(e) => {
+                                    setRequiresPrescription(e.target.checked);
+                                    applyFilters({ requires_prescription: e.target.checked ? 'true' : undefined });
+                                }}
+                                className="h-4 w-4 accent-[#065f46]"
+                            />
+                            Wajib resep dokter
+                        </label>
+                    </aside>
+
+                    <div className="grid min-w-0 content-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {productList.length === 0 ? (
                         <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
                             <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-[#065f46]">
@@ -221,11 +299,11 @@ export default function Catalog({
 
                                         <Link href={`/produk/${product.slug}`}>
                                             <div className="mb-4 flex h-36 items-center justify-center overflow-hidden rounded-xl bg-slate-50 text-slate-300 transition group-hover:scale-[1.02]">
-                                                {product.image ? (
-                                                    <img src={`/storage/${product.image}`} className="h-full w-full object-contain p-2" alt={product.name} />
-                                                ) : (
-                                                    <Pill className="h-16 w-16 text-[#065f46]/35" />
-                                                )}
+                                                <ProductImage
+                                                    src={product.image}
+                                                    alt={product.name}
+                                                    className="h-full w-full object-contain p-2"
+                                                />
                                             </div>
                                         </Link>
 
@@ -269,6 +347,7 @@ export default function Catalog({
                             );
                         })
                     )}
+                </div>
                 </div>
 
                 {paginationLinks.length > 0 && (
