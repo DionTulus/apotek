@@ -2,6 +2,7 @@ import StoreLayout from '@/layouts/store-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ShoppingCart, Heart, Search, Filter, Pill } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
+import ProductImage from '@/components/product-image';
 
 interface ProductItem {
     id: number;
