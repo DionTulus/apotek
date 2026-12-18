@@ -136,15 +136,30 @@ jobs:
           cp deployment/infinityfree/laravel.htaccess "$release/laravel/.htaccess"
 
       - name: Upload to InfinityFree
-        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
-        with:
-          server: ${{ secrets.INFINITYFREE_FTP_SERVER }}
-          username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
-          password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
-          protocol: ftp
-          local-dir: ${{ runner.temp }}/infinityfree-release/
-          server-dir: /htdocs/
-          state-name: .ftp-deploy-sync-state-v2.json
-          dangerous-clean-slate: false
-          log-level: minimal
-          timeout: 600000
+        env:
+          FTP_HOST: ${{ secrets.INFINITYFREE_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
+          LOCAL_DIR: ${{ runner.temp }}/infinityfree-release
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lftp
+
+          for attempt in 1 2 3; do
+            echo "FTP upload attempt ${attempt}/3"
+
+            if lftp -u "${FTP_USERNAME},${FTP_PASSWORD}" "${FTP_HOST}" -e \
+              "set ftp:passive-mode true; set net:max-retries 5; set net:reconnect-interval-base 10; set net:reconnect-interval-multiplier 1; set net:timeout 60; set ftp:list-options -a; set xfer:clobber true; mirror -R -c -P 1 -n '${LOCAL_DIR}' /htdocs/; bye"
+            then
+              echo "FTP upload completed"
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Connection interrupted; retrying in 30 seconds..."
+              sleep 30
+            fi
+          done
+
+          echo "FTP upload failed after 3 attempts"
+          exit 1
