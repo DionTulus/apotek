@@ -73,7 +73,7 @@ export default function StoreLayout({
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (searchQuery.trim()) {
-            window.location.href = `/produk?search=${encodeURIComponent(searchQuery.trim())}`;
+            window.location.href = `/produk?q=${encodeURIComponent(searchQuery.trim())}`;
         }
     };
 
@@ -406,7 +406,7 @@ export default function StoreLayout({
             <main className="flex-1">{children}</main>
 
             {/* Footer */}
-            <footer className="border-t border-slate-800 bg-slate-900 text-slate-300">
+            <footer className="mt-10 border-t border-slate-800 bg-slate-900 text-slate-300">
                 <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
                     <div>
                         <div className="mb-4 flex items-center gap-2">
