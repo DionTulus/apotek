@@ -35,12 +35,15 @@ jobs:
         run: composer setup
 
       - name: Run CI Checks
-        run: composer ci:check
+        run: |
+          npm run types:check
+          php artisan test
 
   deploy:
     name: Deploy to InfinityFree
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout code
@@ -106,13 +109,31 @@ jobs:
           cp deployment/infinityfree/laravel.htaccess "$release/laravel/.htaccess"
 
       - name: Upload to InfinityFree
-        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
-        with:
-          server: ${{ secrets.INFINITYFREE_FTP_SERVER }}
-          username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
-          password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
-          protocol: ftp
-          local-dir: ${{ runner.temp }}/infinityfree-release/
-          server-dir: /htdocs/
-          dangerous-clean-slate: false
-          log-level: minimal
+        env:
+          FTP_SERVER: ${{ secrets.INFINITYFREE_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+
+          for attempt in 1 2 3; do
+            echo "FTP upload attempt $attempt/3"
+            if lftp "ftp://$FTP_SERVER" \
+              -u "$FTP_USERNAME,$FTP_PASSWORD" \
+              -e "set ftp:ssl-allow no;
+                  set net:timeout 30;
+                  set net:max-retries 2;
+                  set net:retries 3;
+                  set ftp:passive-mode yes;
+                  mirror --reverse --continue --parallel=2 --verbose=1 \"$RUNNER_TEMP/infinityfree-release\" /htdocs/;
+                  bye"; then
+              echo "FTP upload completed"
+              exit 0
+            fi
+            echo "FTP upload failed, retrying..."
+            sleep 10
+          done
+
+          echo "FTP upload failed after 3 attempts"
+          exit 1
