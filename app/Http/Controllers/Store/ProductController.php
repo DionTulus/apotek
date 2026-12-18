@@ -18,10 +18,8 @@ class ProductController extends Controller
         $query = Product::active()->with('category');
 
         // Search query
-        $search = $request->filled('q')
-            ? $request->input('q')
-            : $request->input('search');
-        if ($request->filled('q') || $request->filled('search')) {
+        if ($request->filled('q')) {
+            $search = $request->input('q');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%")
