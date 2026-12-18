@@ -83,6 +83,8 @@ jobs:
             --exclude='/database/dump/' \
             --exclude='/database/database.sqlite' \
             --exclude='/storage/app/private/' \
+            --exclude='/storage/framework/' \
+            --exclude='/storage/logs/' \
             --exclude='/public/' \
             --exclude='/package-lock.json' \
             --exclude='/package.json' \
@@ -116,3 +118,4 @@ jobs:
           server-dir: /htdocs/
           dangerous-clean-slate: false
           log-level: minimal
+          timeout: 600000
