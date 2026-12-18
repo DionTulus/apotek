@@ -14,7 +14,6 @@ import {
     Truck,
 } from 'lucide-react';
 import React from 'react';
-import ProductImage from '@/components/product-image';
 
 interface CategoryItem {
     id: number;
@@ -225,7 +224,7 @@ export default function Home({
             </section>
 
             {/* Featured Products */}
-            <section className="border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
+            <section className="py-12 bg-slate-100 border-y border-slate-200">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between mb-8">
                         <div>
@@ -250,11 +249,11 @@ export default function Home({
                                         </span>
                                     )}
                                     <div className="w-full h-36 bg-slate-50 rounded-xl flex items-center justify-center my-2 text-slate-400 overflow-hidden">
-                                        <ProductImage
-                                            src={p.image}
-                                            alt={p.name}
-                                            className="w-full h-full object-contain p-2"
-                                        />
+                                        {p.image ? (
+                                            <img src={`/storage/${p.image}`} className="w-full h-full object-contain p-2" alt={p.name} />
+                                        ) : (
+                                            <Pill className="w-16 h-16 text-[#065f46]/40" />
+                                        )}
                                     </div>
                                     <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                                         {p.category?.name || 'Obat'}

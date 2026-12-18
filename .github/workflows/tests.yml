@@ -35,15 +35,12 @@ jobs:
         run: composer setup
 
       - name: Run CI Checks
-        run: |
-          npm run types:check
-          php artisan test
+        run: composer ci:check
 
   deploy:
     name: Deploy to InfinityFree
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 360
 
     steps:
       - name: Checkout code
