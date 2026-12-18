@@ -70,7 +70,7 @@ jobs:
       - name: Install production dependencies and build assets
         run: |
           cp .env.example .env
-          composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --classmap-authoritative
           php artisan key:generate --force
           npm ci
           npm run build
@@ -81,6 +81,8 @@ jobs:
 
           release="$RUNNER_TEMP/infinityfree-release"
           mkdir -p "$release/laravel"
+          mkdir -p "$release/root"
+          mkdir -p "$release/public"
 
           rsync -a \
             --exclude='/.git/' \
@@ -129,10 +131,10 @@ jobs:
             --exclude='/hot' \
             --exclude='/storage' \
             --exclude='/fonts-manifest.dev.json' \
-            public/ "$release/"
+            public/ "$release/public/"
 
-          cp deployment/infinityfree/index.php "$release/index.php"
-          cp deployment/infinityfree/root.htaccess "$release/.htaccess"
+          cp deployment/infinityfree/index.php "$release/root/index.php"
+          cp deployment/infinityfree/root.htaccess "$release/root/.htaccess"
           cp deployment/infinityfree/laravel.htaccess "$release/laravel/.htaccess"
 
       - name: Upload to InfinityFree
@@ -145,21 +147,35 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y lftp
 
-          for attempt in 1 2 3; do
-            echo "FTP upload attempt ${attempt}/3"
+          upload_segment() {
+            local label="$1"
+            local local_path="$2"
+            local remote_path="$3"
+            local extra_options="${4:-}"
 
-            if lftp -u "${FTP_USERNAME},${FTP_PASSWORD}" "${FTP_HOST}" -e \
-              "set ftp:passive-mode true; set net:max-retries 5; set net:reconnect-interval-base 10; set net:reconnect-interval-multiplier 1; set net:timeout 60; set ftp:list-options -a; set xfer:clobber true; mirror -R -c -P 1 -n '${LOCAL_DIR}' /htdocs/; bye"
-            then
-              echo "FTP upload completed"
-              exit 0
-            fi
+            echo "Uploading ${label}"
 
-            if [ "$attempt" -lt 3 ]; then
-              echo "Connection interrupted; retrying in 30 seconds..."
-              sleep 30
-            fi
-          done
+            for attempt in 1 2 3 4 5; do
+              echo "${label}: attempt ${attempt}/5"
 
-          echo "FTP upload failed after 3 attempts"
-          exit 1
+              if lftp -u "${FTP_USERNAME},${FTP_PASSWORD}" "${FTP_HOST}" -e \
+                "set ftp:ssl-allow no; set ftp:passive-mode true; set net:max-retries 20; set net:persist-retries 20; set net:reconnect-interval-base 5; set net:reconnect-interval-multiplier 1; set net:timeout 60; set ftp:list-options -a; set xfer:clobber true; mkdir -p '${remote_path}'; mirror -R -c -P 1 -n ${extra_options} '${local_path}' '${remote_path}'; bye"
+              then
+                echo "${label}: completed"
+                return 0
+              fi
+
+              if [ "$attempt" -lt 5 ]; then
+                echo "${label}: connection interrupted; retrying in 20 seconds..."
+                sleep 20
+              fi
+            done
+
+            echo "${label}: failed after 5 attempts"
+            return 1
+          }
+
+          upload_segment "root files" "${LOCAL_DIR}/root" "/htdocs/" &&
+          upload_segment "public assets" "${LOCAL_DIR}/public" "/htdocs/" &&
+          upload_segment "Laravel application" "${LOCAL_DIR}/laravel" "/htdocs/laravel/" "-X 'vendor/**' -X 'vendor'" &&
+          upload_segment "PHP dependencies" "${LOCAL_DIR}/laravel/vendor" "/htdocs/laravel/vendor/"
